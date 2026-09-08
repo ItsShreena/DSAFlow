@@ -10,6 +10,7 @@ import Learn from '@/pages/learn';
 import Topic from '@/pages/topic';
 import Practice from '@/pages/practice';
 import Visualize from '@/pages/visualize';
+import ArrayVisualizer from '@/pages/array-visualizer';
 import Progress from '@/pages/progress';
 import Profile from '@/pages/profile';
 import {
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/learn/:topicId" component={Topic} />
           <Route path="/learn" component={Learn} />
           <Route path="/practice" component={Practice} />
+          <Route path="/visualize/array" component={ArrayVisualizer} />
           <Route path="/visualize" component={Visualize} />
           <Route path="/progress" component={Progress} />
           <Route path="/profile" component={Profile} />
