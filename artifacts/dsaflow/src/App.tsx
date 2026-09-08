@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import { AppShell } from '@/components/app-shell';
 import Dashboard from '@/pages/dashboard';
 import Learn from '@/pages/learn';
+import Topic from '@/pages/topic';
 import Practice from '@/pages/practice';
 import Visualize from '@/pages/visualize';
 import Progress from '@/pages/progress';
@@ -26,6 +27,7 @@ function Router() {
       <AppShell>
         <Switch>
           <Route path="/" component={Dashboard} />
+          <Route path="/learn/:topicId" component={Topic} />
           <Route path="/learn" component={Learn} />
           <Route path="/practice" component={Practice} />
           <Route path="/visualize" component={Visualize} />
