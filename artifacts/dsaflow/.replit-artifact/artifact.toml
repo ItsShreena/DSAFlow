@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "DSAFlow"
+description = "An interactive DSA learning and visualization platform for college students preparing for coding interviews and placements. This first version provides a polished responsive foundation with learning, practice, visualization, progress, and profile surfaces powered by mock data."
+version = "1.0.0"
+id = "artifacts/dsaflow"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25823
+
+[services.development]
+run = "pnpm --filter @workspace/dsaflow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dsaflow", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dsaflow/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25823"
+BASE_PATH = "/"

@@ -1,0 +1,121 @@
+Build a modern web application called **DSAFlow** — an interactive DSA Learning & Visualization Platform for college students preparing for coding interviews and placements.
+
+IMPORTANT:
+
+* Build the project incrementally.
+* Do NOT implement every feature at once.
+* For this first step, focus ONLY on the project foundation, layout, navigation, and visual design.
+* Keep the code clean, modular, and beginner-friendly because I will need to understand and explain this project in interviews.
+
+Tech stack:
+
+* React
+* TypeScript
+* Tailwind CSS
+* Vite
+* Use Lucide React for icons
+* Use reusable React components
+
+Design:
+
+* Modern developer/education SaaS interface
+* Clean and professional
+* Responsive for desktop, tablet, and mobile
+* Dark/light mode support
+* Avoid excessive gradients and unnecessary animations
+* Use cards, clear typography, subtle borders and shadows
+* The UI should look like a serious coding platform rather than a generic student project.
+
+Create the following pages/routes:
+
+1. Dashboard
+2. Learn
+3. Practice
+4. Visualize
+5. Progress
+6. Profile
+
+Create a persistent sidebar navigation containing:
+
+* DSAFlow logo/name
+* Dashboard
+* Learn
+* Practice
+* Visualize
+* Progress
+* Profile
+* Theme toggle
+
+Dashboard should initially contain placeholder sections for:
+
+* Continue Learning
+* DSA Topics
+* Problems Solved
+* Current Streak
+* Topic Progress
+* Recommended Problems
+
+Learn page should contain topic cards for:
+
+* Arrays
+* Strings
+* Hashing
+* Two Pointers
+* Sliding Window
+* Stack
+* Queue
+* Linked List
+* Binary Tree
+* BST
+* Heap / Priority Queue
+* Trie
+* Graph
+* Greedy
+* Backtracking
+* Dynamic Programming
+
+Practice page:
+
+* Problem list placeholder
+* Difficulty filters
+* Topic filters
+* Search box
+* Solved status
+
+Visualize page:
+
+* Cards for different visualizers
+* Array
+* Binary Search
+* Linked List
+* Stack
+* Queue
+* Binary Tree
+* Recursion
+* Graph
+
+Progress page:
+
+* Overall progress card
+* Problems solved
+* Topic mastery
+* Difficulty breakdown
+* Placeholder charts
+
+Profile page:
+
+* User information
+* Statistics
+* Preferred programming language
+* Account settings
+
+Use mock data for now.
+Do NOT add authentication, database, AI, or code execution yet.
+
+Before finishing:
+
+* Make sure routing works.
+* Make sure there are no broken imports.
+* Make sure the application runs successfully.
+* Keep components separated into logical files.
+* Explain the folder structure after implementation.

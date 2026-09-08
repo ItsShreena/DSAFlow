@@ -1,0 +1,16 @@
+import { useMemo, useState } from 'react';
+import { Check, Filter, Search } from 'lucide-react';
+import { problems, type Difficulty } from '@/data/mock-data';
+
+export default function Practice() {
+  const [query, setQuery] = useState('');
+  const [difficulty, setDifficulty] = useState('All levels');
+  const [solved, setSolved] = useState(() => new Set(problems.filter((problem) => problem.solved).map((problem) => problem.id)));
+  const filtered = useMemo(() => problems.filter((problem) => problem.title.toLowerCase().includes(query.toLowerCase()) && (difficulty === 'All levels' || problem.difficulty === difficulty)), [query, difficulty]);
+  const toggleSolved = (id: string) => setSolved((current) => { const next = new Set(current); next.has(id) ? next.delete(id) : next.add(id); return next; });
+  return <div className="page-content">
+    <div className="page-heading"><div><p className="eyebrow">Practice arena</p><h1 className="page-title">Choose your next rep.</h1><p className="page-subtitle">Focused problem sets with just enough context to keep you moving.</p></div><div className="badge badge-amber" data-testid="status-practice-count">{solved.size} / {problems.length} solved</div></div>
+    <div className="filter-row"><div className="search-wrap"><Search size={16} /><input className="search-input" type="search" placeholder="Search problems" value={query} onChange={(event) => setQuery(event.target.value)} data-testid="input-search-problems" /></div><select className="select-input" value={difficulty} onChange={(event) => setDifficulty(event.target.value)} data-testid="select-difficulty"><option>All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select><button className="button-secondary" onClick={() => { setQuery(''); setDifficulty('All levels'); }} data-testid="button-clear-filters"><Filter size={14} /> Clear</button></div>
+    <div className="card practice-list" data-testid="list-practice-problems"><div className="practice-header"><span>Problem</span><span>Topic</span><span>Difficulty</span><span>Acceptance</span><span /></div>{filtered.length ? filtered.map((problem) => { const isSolved = solved.has(problem.id); return <div className="problem-row" key={problem.id} data-testid={`row-problem-${problem.id}`}><div className="problem-name"><span className="problem-number">{problem.number}</span><strong>{problem.title}</strong></div><span className="muted">{problem.topic}</span><span className={`badge ${problem.difficulty === 'Easy' ? 'badge-teal' : problem.difficulty === 'Medium' ? 'badge-amber' : 'badge-red'}`}>{problem.difficulty}</span><span className="muted">{problem.acceptance}</span><div className="problem-action"><button className={`solve-button ${isSolved ? 'solved' : ''}`} onClick={() => toggleSolved(problem.id)} data-testid={`button-solve-${problem.id}`}>{isSolved ? <><Check size={12} /> Solved</> : 'Solve'}</button></div></div>; }) : <div className="empty-state" data-testid="empty-problems"><Search size={22} /><strong>No problems found</strong><p>Adjust your search or choose another difficulty.</p></div>}</div>
+  </div>;
+}
