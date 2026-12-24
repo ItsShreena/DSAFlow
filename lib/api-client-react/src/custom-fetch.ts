@@ -360,7 +360,11 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  // Default to sending/receiving cookies on relative (same-app) requests —
+  // this app authenticates via an httpOnly session cookie, not a bearer
+  // token, on every relative `/api/...` call the generated hooks make.
+  // Callers can still override via `options.credentials`.
+  const response = await fetch(input, { credentials: "include", ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

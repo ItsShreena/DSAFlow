@@ -1,4 +1,11 @@
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+
+/** The one shared mapping from difficulty to its badge color class — used across every page that renders a difficulty badge. */
+export const DIFFICULTY_BADGE_CLASS: Record<Difficulty, string> = {
+  Easy: 'badge-teal',
+  Medium: 'badge-amber',
+  Hard: 'badge-red',
+};
 export type LearnTopic = {
   id: string;
   title: string;

@@ -1,15 +1,23 @@
+
 openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
+
 servers:
   - url: /api
     description: Base API path
+
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: progress
+    description: DSA practice and lesson progress operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +32,198 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/signup:
+    post:
+      operationId: signUp
+      tags: [auth]
+      summary: Create a new account
+      description: Creates a user and starts a session (sets a session cookie).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/login:
+    post:
+      operationId: logIn
+      tags: [auth]
+      summary: Log in
+      description: Verifies credentials and starts a session (sets a session cookie).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          description: Incorrect email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/logout:
+    post:
+      operationId: logOut
+      tags: [auth]
+      summary: Log out
+      description: Ends the current session and clears the session cookie.
+      responses:
+        "204":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get the current session's user
+      responses:
+        "200":
+          description: Currently authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get the current user's practice progress
+      responses:
+        "200":
+          description: Current progress state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressState"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /progress/runs:
+    post:
+      operationId: recordProgressRun
+      tags: [progress]
+      summary: Record the outcome of running code against a problem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordRunRequest"
+      responses:
+        "200":
+          description: Updated progress state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressState"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /progress/lessons:
+    get:
+      operationId: getCompletedLessons
+      tags: [progress]
+      summary: Get the current user's completed lessons
+      responses:
+        "200":
+          description: Completed lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompletedLesson"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /progress/lessons/complete:
+    post:
+      operationId: completeLesson
+      tags: [progress]
+      summary: Mark a lesson as completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteLessonRequest"
+      responses:
+        "200":
+          description: Updated completed lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompletedLesson"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +234,168 @@ components:
       required:
         - status
 
+    ApiErrorBody:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - createdAt
+
+    UserResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - user
+
+    SignupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+      required:
+        - name
+        - email
+        - password
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    ProblemStatus:
+      type: string
+      enum:
+        - not-attempted
+        - attempted
+        - solved
+
+    ProblemProgressRecord:
+      type: object
+      properties:
+        problemId:
+          type: string
+        status:
+          $ref: "#/components/schemas/ProblemStatus"
+        attempts:
+          type: integer
+        firstAttemptedAt:
+          type: string
+          nullable: true
+        solvedAt:
+          type: string
+          nullable: true
+      required:
+        - problemId
+        - status
+        - attempts
+        - firstAttemptedAt
+        - solvedAt
+
+    ActivityDay:
+      type: object
+      properties:
+        date:
+          type: string
+        problemsAttempted:
+          type: integer
+        problemsSolved:
+          type: integer
+      required:
+        - date
+        - problemsAttempted
+        - problemsSolved
+
+    ProgressState:
+      type: object
+      properties:
+        problems:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ProblemProgressRecord"
+        activity:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ActivityDay"
+      required:
+        - problems
+        - activity
+
+    RecordRunRequest:
+      type: object
+      properties:
+        problemId:
+          type: string
+          minLength: 1
+        passed:
+          type: boolean
+      required:
+        - problemId
+        - passed
+
+    CompletedLesson:
+      type: object
+      properties:
+        topicId:
+          type: string
+        lessonId:
+          type: string
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - topicId
+        - lessonId
+        - completedAt
+
+    CompleteLessonRequest:
+      type: object
+      properties:
+        topicId:
+          type: string
+          minLength: 1
+        lessonId:
+          type: string
+          minLength: 1
+      required:
+        - topicId
+        - lessonId

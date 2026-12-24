@@ -72,6 +72,14 @@ export default defineConfig({
     fs: {
       strict: true,
     },
+    proxy: {
+      // Dev-only: forwards API calls to the local api-server. In production,
+      // Replit's deployment router maps /api to the api-server service directly.
+      '/api': {
+        target: `http://localhost:${process.env.API_SERVER_PORT ?? '8787'}`,
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port,

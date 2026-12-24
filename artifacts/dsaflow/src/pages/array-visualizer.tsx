@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, Hash, Pencil, Plus, Search, Trash2, Zap } from 'lucide-react';
+import { ArrowLeft, Check, Hash, Pencil, Plus, Search, Trash2, Zap } from 'lucide-react';
 import { Link } from 'wouter';
 import { ArrayStage } from '@/components/visualizer/array-stage';
 import { ExplanationPanel } from '@/components/visualizer/explanation-panel';
@@ -109,20 +109,22 @@ export default function ArrayVisualizer() {
 
   const runOperation = () => {
     setNotice('');
-    const parsedValue = Number(inputValue);
-    const parsedIndex = Number(inputIndex);
+    const parsedValue = inputValue.trim() === '' ? NaN : Number(inputValue);
+    const parsedIndex = inputIndex.trim() === '' ? NaN : Number(inputIndex);
     let nextFrames: ArrayFrame[] = [];
     if (operation === 'search') {
-      const target = Number(targetValue);
+      const target = targetValue.trim() === '' ? NaN : Number(targetValue);
       if (!Number.isFinite(target)) { setNotice('Enter a number to search for.'); return; }
       nextFrames = makeSearchFrames(values, target);
     } else if (operation === 'insert') {
       if (!Number.isFinite(parsedValue) || !Number.isInteger(parsedIndex)) { setNotice('Enter a whole-number value and index.'); return; }
       nextFrames = makeInsertFrames(values, parsedValue, parsedIndex);
     } else if (operation === 'delete') {
+      if (values.length === 0) { setNotice('The array is empty — add an element first.'); return; }
       if (!Number.isInteger(parsedIndex) || parsedIndex < 0 || parsedIndex >= values.length) { setNotice(`Choose an index from 0 to ${values.length - 1}.`); return; }
       nextFrames = makeDeleteFrames(values, parsedIndex);
     } else if (operation === 'update') {
+      if (values.length === 0) { setNotice('The array is empty — add an element first.'); return; }
       if (!Number.isFinite(parsedValue) || !Number.isInteger(parsedIndex) || parsedIndex < 0 || parsedIndex >= values.length) { setNotice(`Choose an index from 0 to ${values.length - 1} and enter a number.`); return; }
       nextFrames = makeUpdateFrames(values, parsedIndex, parsedValue);
     }

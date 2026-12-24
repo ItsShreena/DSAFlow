@@ -47,3 +47,15 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Environment variables / secrets — never commit real credentials
+.env
+.env.local
+.env.*.local
+
+# Ignore all environment files
+.env.*
+!.env.example
+
+# Ignore accidental nested project copy
+/DSAFlow-Learning-Platform/

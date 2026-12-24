@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { BarChart3, BookOpen, ChevronRight, Code2, Flame, LayoutDashboard, Menu, Moon, Network, Settings2, Sun, X } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronRight, Code2, Flame, LayoutDashboard, LogOut, Menu, Moon, Network, Settings2, Sun, X } from 'lucide-react';
+import { useAuth } from '@/lib/auth-context';
+import { getInitials } from '@/lib/utils';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -11,14 +13,20 @@ const navItems = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(() => localStorage.getItem('dsaflow-theme') === 'dark');
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
     localStorage.setItem('dsaflow-theme', dark ? 'dark' : 'light');
   }, [dark]);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
 
   return (
     <div className="app-shell">
@@ -32,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="nav-list" aria-label="Primary navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = location === item.href;
+            const active = item.href === '/' ? location === '/' : location === item.href || location.startsWith(`${item.href}/`);
             return <Link href={item.href} key={item.href} className={`nav-link ${active ? 'nav-link-active' : ''}`} onClick={() => setMenuOpen(false)} data-testid={`link-nav-${item.label.toLowerCase()}`}><Icon size={17} strokeWidth={active ? 2.3 : 1.8} /><span>{item.label}</span></Link>;
           })}
         </nav>
@@ -42,8 +50,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p>Your next focused session is all it takes to make today count.</p>
         </div>
         <Link href="/profile" className="sidebar-footer" data-testid="link-nav-profile">
-          <div className="avatar">AK</div>
-          <div><strong>Arjun Kumar</strong><small>Computer Science · Year 3</small></div>
+          <div className="avatar">{user ? getInitials(user.name) : '··'}</div>
+          <div><strong>{user?.name ?? 'Loading…'}</strong><small>{user?.email ?? ''}</small></div>
           <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: .5 }} />
         </Link>
       </aside>
@@ -56,6 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="topbar-actions">
             <Link href="/profile" className="icon-btn" data-testid="link-profile-settings" aria-label="Profile settings"><Settings2 size={17} /></Link>
             <button className="icon-btn" onClick={() => setDark((value) => !value)} data-testid="button-toggle-theme" aria-label="Toggle light and dark mode">{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
+            <button className="icon-btn" onClick={handleLogout} data-testid="button-logout" aria-label="Log out"><LogOut size={17} /></button>
           </div>
         </header>
         <main>{children}</main>
