@@ -1,6 +1,6 @@
 # DSAFlow
 
-**Learn â†’ Visualize â†’ Practice â†’ Track Progress.**
+**Learn . Visualize . Practice . Track Progress.**
 
 DSAFlow is a web platform that helps B.Tech / college students build genuine
 Data Structures & Algorithms understanding for placements and technical
