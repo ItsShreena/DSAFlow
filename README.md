@@ -1,6 +1,5 @@
 # DSAFlow
 
-[![CI](https://github.com/ItsShreena/DSAFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/ItsShreena/DSAFlow/actions/workflows/ci.yml)
 
 **Learn. Visualize. Practice. Track progress.**
 
