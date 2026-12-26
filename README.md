@@ -1,10 +1,10 @@
 # DSAFlow
 
-**Learn → Visualize → Practice → Track Progress.**
+**Learn â†’ Visualize â†’ Practice â†’ Track Progress.**
 
 DSAFlow is a web platform that helps B.Tech / college students build genuine
 Data Structures & Algorithms understanding for placements and technical
-interviews — not by handing over solutions, but by making algorithms
+interviews â€” not by handing over solutions, but by making algorithms
 *visible*, giving real (if lightweight) practice feedback, and turning an
 AI assistant into a tutor that teaches rather than answers.
 
@@ -40,7 +40,7 @@ AI assistant into a tutor that teaches rather than answers.
 
 Most DSA prep resources fall into one of two camps: a wall of text explaining
 an algorithm, or a raw code editor with no explanation at all. DSAFlow sits
-in between — every topic pairs a short lesson with an **interactive
+in between â€” every topic pairs a short lesson with an **interactive
 visualizer** that animates the algorithm step by step, and every practice
 problem pairs a **real Java code editor** with a **guided AI assistant**
 that nudges rather than solves.
@@ -62,14 +62,14 @@ Students preparing for placements typically struggle with three things:
 
 DSAFlow addresses each of these directly:
 
-- **Visualize** — dedicated, from-scratch visualizers for arrays, binary
+- **Visualize** â€” dedicated, from-scratch visualizers for arrays, binary
   trees, and recursion, each with play/pause/step controls and a live
   explanation of the current step.
-- **Practice, don't copy** — a real Java code editor (Monaco) with a mock
+- **Practice, don't copy** â€” a real Java code editor (Monaco) with a mock
   judge that gives per-test-case pass/fail feedback, plus an AI assistant
   that is deliberately instructed to hint before it ever explains a full
   solution.
-- **Track, don't guess** — every run against a problem updates a
+- **Track, don't guess** â€” every run against a problem updates a
   per-user, database-backed record of attempts, solves, topic coverage,
   streaks, and achievements, all visible on the Dashboard and Progress
   pages.
@@ -85,15 +85,15 @@ DSAFlow addresses each of these directly:
   Hint, Explain Approach, Find Bug, Explain My Code, Time Complexity,
   Space Complexity, Better Approach) plus free-form chat, all scoped to
   the problem currently open
-- **Array Visualizer** — access, search, insert, delete, update, with
+- **Array Visualizer** â€” access, search, insert, delete, update, with
   step controls and playback
-- **Binary Tree Visualizer** — insert, search, delete, four traversals,
+- **Binary Tree Visualizer** â€” insert, search, delete, four traversals,
   step-by-step animation
-- **Recursion Visualizer** — factorial, sum, Fibonacci, reverse string,
+- **Recursion Visualizer** â€” factorial, sum, Fibonacci, reverse string,
   with a live call stack and a branching recursion tree
-- **Authentication** — email/password sign up & login, hashed passwords,
+- **Authentication** â€” email/password sign up & login, hashed passwords,
   database-backed sessions in httpOnly cookies
-- **Progress tracking** — attempted/solved counts, per-difficulty
+- **Progress tracking** â€” attempted/solved counts, per-difficulty
   breakdown, per-topic progress, activity/streaks, weak-area detection,
   and simple achievements, all persisted per user in Postgres
 - **Dashboard** wired to that same real progress data (not separate mock
@@ -104,7 +104,7 @@ DSAFlow addresses each of these directly:
 DSAFlow's USP is the combination of **visualization + guided AI + real
 progress tracking in one coherent workflow**, built specifically around
 **Java**, the language most Indian college placement drives are conducted
-in — rather than being a generic multi-language judge or a static
+in â€” rather than being a generic multi-language judge or a static
 "algorithm explainer" video series. The AI Assistant in particular is
 explicitly designed to teach: every prompt used to build its response
 logic prioritizes hints and explanations over full solutions.
@@ -129,8 +129,8 @@ logic prioritizes hints and explanations over full solutions.
 | Icons | lucide-react |
 | Backend | Node.js + Express 5 |
 | Database | PostgreSQL via Drizzle ORM |
-| Auth | Custom email/password auth — bcrypt password hashing, opaque DB-backed session tokens in httpOnly cookies |
-| API contract | OpenAPI spec → `orval` codegen → typed React Query hooks + Zod schemas |
+| Auth | Custom email/password auth â€” bcrypt password hashing, opaque DB-backed session tokens in httpOnly cookies |
+| API contract | OpenAPI spec â†’ `orval` codegen â†’ typed React Query hooks + Zod schemas |
 | Monorepo tooling | pnpm workspaces, TypeScript project references |
 | Logging | pino / pino-http |
 
@@ -141,24 +141,24 @@ applications and several shared packages:
 
 ```
 Browser (React SPA, artifacts/dsaflow)
-        │  fetch("/api/...", { credentials: "include" })
-        ▼
+        â”‚  fetch("/api/...", { credentials: "include" })
+        â–¼
 Express API server (artifacts/api-server)
-        │  Drizzle ORM
-        ▼
+        â”‚  Drizzle ORM
+        â–¼
 PostgreSQL (users, sessions, problem_progress, activity_days)
 ```
 
 - In **development**, the Vite dev server proxies `/api/*` to the locally
   running Express server (see `API_SERVER_PORT` below).
-- In **production** (this project targets Replit's autoscale deployment
+- In **production** (configure your hosting platform or reverse proxy
   router), `/api/*` is routed to the API server and everything else to the
   static frontend build, so the frontend can always call relative
   `/api/...` URLs without knowing the API server's actual address.
 - Session auth is **cookie-based**, not token-based: the frontend's shared
   fetch wrapper (`lib/api-client-react/src/custom-fetch.ts`) sends
   `credentials: "include"` on every request, and the API server reads a
-  session id from an httpOnly cookie — no token is ever stored in
+  session id from an httpOnly cookie â€” no token is ever stored in
   `localStorage` or JavaScript-accessible state.
 
 ## Main application modules
@@ -182,31 +182,31 @@ PostgreSQL (users, sessions, problem_progress, activity_days)
 Each visualizer follows the same shape, kept intentionally independent so
 one visualizer's logic never leans on another's:
 
-1. **Pure step-generation logic** — given an input (an array, a set of
+1. **Pure step-generation logic** â€” given an input (an array, a set of
    tree values, a recursion example's argument), a function builds an
    ordered list of immutable "frames"/"steps" describing exactly what
    changed and why, with no UI code involved.
 2. **A canvas component** that renders one frame (SVG for the tree and
    recursion visualizers; styled divs for the array visualizer).
 3. **Shared playback controls** (`components/visualizer/visualizer-controls.tsx`)
-   — Play, Pause, Next, Reset — driving an index into the frame list.
+   â€” Play, Pause, Next, Reset â€” driving an index into the frame list.
 4. **An explanation panel** that echoes the current frame's plain-English
    message.
 
 This is why, for example, the Recursion Visualizer can show both a call
 stack and a branching recursion tree from the *same* underlying step data
-— Fibonacci's two recursive calls per frame just produce a wider tree than
+â€” Fibonacci's two recursive calls per frame just produce a wider tree than
 Factorial's single-call chain, with no special-casing needed downstream.
 
 ## Practice workflow
 
 1. `practice.tsx` lists the problem catalog (`src/data/mock-data.ts`) with
    a live status pill per problem, sourced from the user's real progress.
-2. Opening a problem (`problem-detail.tsx`) loads its full content —
+2. Opening a problem (`problem-detail.tsx`) loads its full content â€”
    statement, examples, constraints, progressive hints, starter code, and
-   test cases — from `src/data/problem-details.ts`.
+   test cases â€” from `src/data/problem-details.ts`.
 3. The **CodeEditor** holds the student's Java code in memory (per
-   session, not persisted — see Future scope).
+   session, not persisted â€” see Future scope).
 4. **Run** calls a `CodeExecutionService`. Today that's
    `MockCodeExecutionService` (`components/code-editor/mock-execution-service.ts`):
    it does not compile or execute Java. It detects an untouched starter
@@ -224,7 +224,7 @@ Factorial's single-call chain, with no special-casing needed downstream.
 ## AI Assistant architecture
 
 - `components/ai-assistant/ai-assistant-types.ts` defines the
-  `AiAssistantService` interface — one method, `sendMessage(request)` —
+  `AiAssistantService` interface â€” one method, `sendMessage(request)` â€”
   and the eight quick actions.
 - `components/ai-assistant/ai-assistant-service-factory.ts` is the single
   place that decides which implementation to use: if
@@ -234,14 +234,14 @@ Factorial's single-call chain, with no special-casing needed downstream.
 - `MockAiAssistantService` is template- and heuristic-driven: it builds
   genuinely context-aware responses from the real problem statement,
   hints, and the student's actual code (via light static analysis in
-  `java-code-heuristics.ts` — stub detection, loop nesting, data
-  structures used, bracket balance, missing-return checks) — but it is
+  `java-code-heuristics.ts` â€” stub detection, loop nesting, data
+  structures used, bracket balance, missing-return checks) â€” but it is
   explicitly **not** a language model. Every response is written to teach
   incrementally: hints reveal one at a time, and "Find Bug"/"Explain My
   Code" never rewrite the student's solution for them.
 - `artifacts/api-server/src/routes/ai-assist.ts` is a real, working
   backend route (`POST /api/ai/assist`) already wired up to receive the
-  same request shape — it currently responds that no provider is
+  same request shape â€” it currently responds that no provider is
   configured. Pointing `VITE_AI_ASSISTANT_ENDPOINT` at it (once a provider
   key is added server-side) switches the whole app over to real AI
   responses with **no frontend changes**. The provider key would live
@@ -249,21 +249,21 @@ Factorial's single-call chain, with no special-casing needed downstream.
 
 ## Authentication & database architecture
 
-- **Passwords** are hashed with bcrypt (12 rounds) — plain text is never
+- **Passwords** are hashed with bcrypt (12 rounds) â€” plain text is never
   stored, and a dummy-hash comparison on unknown emails keeps login timing
   from revealing whether an account exists.
 - **Sessions** are an opaque random token (not a JWT) stored in the
   `sessions` table and set as an httpOnly, `SameSite=Lax` cookie. A
-  tampered or forged cookie value simply fails a database lookup — no
+  tampered or forged cookie value simply fails a database lookup â€” no
   cryptographic signature to defeat, because no claims are encoded in the
   cookie itself.
 - **Route protection**: every route except `/login` and `/signup` is
   gated by `RequireAuth` in `App.tsx`, which checks the session via
   `GET /auth/me` and redirects to `/login` (preserving the originally
   requested path) if there's no valid session.
-- **Database access** is centralized in two service modules —
+- **Database access** is centralized in two service modules â€”
   `services/auth-service.ts` and `services/progress-service.ts` in
-  `artifacts/api-server` — so route handlers never write raw queries
+  `artifacts/api-server` â€” so route handlers never write raw queries
   inline, and the logic is reusable/testable independent of Express.
 - **Schema** (Drizzle, see `lib/db/src/schema/`):
 
@@ -300,33 +300,33 @@ Factorial's single-call chain, with no special-casing needed downstream.
 
 ```
 DSAFlow-Learning-Platform/
-├── artifacts/
-│   ├── dsaflow/                 # React + Vite frontend
-│   │   └── src/
-│   │       ├── pages/           # one file per route
-│   │       ├── components/
-│   │       │   ├── ai-assistant/
-│   │       │   ├── code-editor/
-│   │       │   ├── visualizer/
-│   │       │   ├── practice/
-│   │       │   ├── auth/
-│   │       │   └── ui/          # shared low-level primitives
-│   │       ├── data/            # mock problem/topic/lesson catalogs
-│   │       ├── hooks/
-│   │       └── lib/             # auth context, progress selectors/store
-│   └── api-server/              # Express backend
-│       └── src/
-│           ├── routes/
-│           ├── services/        # auth-service.ts, progress-service.ts
-│           └── middlewares/
-├── lib/
-│   ├── db/                      # Drizzle schema + client
-│   ├── api-spec/                # OpenAPI spec (source of truth for the API contract)
-│   ├── api-zod/                 # generated Zod schemas
-│   └── api-client-react/        # generated React Query hooks + shared fetch wrapper
-├── docs/
-│   └── PROJECT_OVERVIEW.md      # interview/viva-ready explanation
-└── scripts/
+â”œâ”€â”€ artifacts/
+â”‚   â”œâ”€â”€ dsaflow/                 # React + Vite frontend
+â”‚   â”‚   â””â”€â”€ src/
+â”‚   â”‚       â”œâ”€â”€ pages/           # one file per route
+â”‚   â”‚       â”œâ”€â”€ components/
+â”‚   â”‚       â”‚   â”œâ”€â”€ ai-assistant/
+â”‚   â”‚       â”‚   â”œâ”€â”€ code-editor/
+â”‚   â”‚       â”‚   â”œâ”€â”€ visualizer/
+â”‚   â”‚       â”‚   â”œâ”€â”€ practice/
+â”‚   â”‚       â”‚   â”œâ”€â”€ auth/
+â”‚   â”‚       â”‚   â””â”€â”€ ui/          # shared low-level primitives
+â”‚   â”‚       â”œâ”€â”€ data/            # mock problem/topic/lesson catalogs
+â”‚   â”‚       â”œâ”€â”€ hooks/
+â”‚   â”‚       â””â”€â”€ lib/             # auth context, progress selectors/store
+â”‚   â””â”€â”€ api-server/              # Express backend
+â”‚       â””â”€â”€ src/
+â”‚           â”œâ”€â”€ routes/
+â”‚           â”œâ”€â”€ services/        # auth-service.ts, progress-service.ts
+â”‚           â””â”€â”€ middlewares/
+â”œâ”€â”€ lib/
+â”‚   â”œâ”€â”€ db/                      # Drizzle schema + client
+â”‚   â”œâ”€â”€ api-spec/                # OpenAPI spec (source of truth for the API contract)
+â”‚   â”œâ”€â”€ api-zod/                 # generated Zod schemas
+â”‚   â””â”€â”€ api-client-react/        # generated React Query hooks + shared fetch wrapper
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ PROJECT_OVERVIEW.md      # interview/viva-ready explanation
+â””â”€â”€ scripts/
 ```
 
 ## Getting started
@@ -335,8 +335,8 @@ DSAFlow-Learning-Platform/
 
 - Node.js 24+
 - pnpm (`npm install -g pnpm`)
-- A PostgreSQL database (local install, Docker, or a hosted instance —
-  e.g. Replit's built-in Postgres, Neon, Supabase)
+- A PostgreSQL database (local install, Docker, or a hosted instance â€”
+  e.g. Neon, Supabase, or another PostgreSQL provider)
 
 ### Install
 
@@ -354,19 +354,19 @@ pnpm --filter @workspace/db run push
 ```
 
 This creates the `users`, `sessions`, `problem_progress`, and
-`activity_days` tables. No seed data is required — a fresh account starts
+`activity_days` tables. No seed data is required â€” a fresh account starts
 empty (aside from two problems flagged solved in the local demo catalog).
 
 ## Environment variables
 
 See `.env.example` in each app directory. **Nothing here is a real
-secret** — copy the example file and fill in your own local values.
+secret** â€” copy the example file and fill in your own local values.
 
-⚠️ Only `VITE_`-prefixed variables are automatically read from a `.env`
+âš ï¸ Only `VITE_`-prefixed variables are automatically read from a `.env`
 file (Vite's built-in behavior). `PORT`, `BASE_PATH`, and `API_SERVER_PORT`
 are read directly from the shell in `vite.config.ts`, so they must be
 actual exported environment variables (or supplied by your host, e.g.
-Replit Secrets) — this backend does not use a dotenv loader either.
+hosting platform environment variables) â€” this backend does not use a dotenv loader either.
 
 **`artifacts/api-server/.env.example`**
 
@@ -393,11 +393,11 @@ Two processes, run in separate terminals from the repository root. Each
 app's own `dev` script is the idiomatic way to run it:
 
 ```bash
-# Terminal 1 — API server (rebuilds + starts; reads PORT, DATABASE_URL from env)
+# Terminal 1 â€” API server (rebuilds + starts; reads PORT, DATABASE_URL from env)
 DATABASE_URL="postgresql://user:pass@localhost:5432/dsaflow" PORT=8787 \
   pnpm --filter @workspace/api-server run dev
 
-# Terminal 2 — frontend dev server (proxies /api to the server above)
+# Terminal 2 â€” frontend dev server (proxies /api to the server above)
 PORT=5173 BASE_PATH=/ API_SERVER_PORT=8787 \
   pnpm --filter @workspace/dsaflow run dev
 ```
@@ -431,7 +431,7 @@ PORT=5173 BASE_PATH=/ pnpm exec vite build
 
 ## Testing
 
-There is no automated test suite (unit/e2e) in this project yet — testing
+There is no automated test suite (unit/e2e) in this project yet â€” testing
 so far has been manual/scripted verification during development:
 `tsc --noEmit` across every package, `vite build` for production-bundle
 sanity, and direct HTTP-level testing of the auth and progress endpoints
@@ -441,30 +441,30 @@ Adding an automated test suite is listed under Future scope.
 
 ## Future scope
 
-- **Real Java code execution** — replace `MockCodeExecutionService` with
+- **Real Java code execution** â€” replace `MockCodeExecutionService` with
   an actual sandboxed compiler/runner behind the same
   `CodeExecutionService` interface (no UI changes required)
-- **Real AI provider integration** — implement the provider call in the
+- **Real AI provider integration** â€” implement the provider call in the
   already-stubbed `POST /api/ai/assist` route and point
   `VITE_AI_ASSISTANT_ENDPOINT` at it
-- **More visualizers** — sorting algorithms, graph traversal (BFS/DFS),
+- **More visualizers** â€” sorting algorithms, graph traversal (BFS/DFS),
   dynamic programming tables, backtracking (several already appear as
   "coming soon" entries on the Visualize page)
-- **A larger problem library** — today's 8-problem catalog is intentionally
+- **A larger problem library** â€” today's 8-problem catalog is intentionally
   small; the data model (`problem-details.ts`) is designed to scale
   directly
-- **More languages** — the editor and judge interfaces are Java-first by
+- **More languages** â€” the editor and judge interfaces are Java-first by
   design but not Java-only in their typing (`SupportedLanguage`)
-- **Automated tests** — unit tests for the visualizer step-generators and
+- **Automated tests** â€” unit tests for the visualizer step-generators and
   progress selectors, integration tests for the auth/progress API
-- **Advanced analytics** — richer trends over time, difficulty-adjusted
+- **Advanced analytics** â€” richer trends over time, difficulty-adjusted
   scoring, comparison against peers
-- **Personalized learning paths** — sequencing topics based on measured
+- **Personalized learning paths** â€” sequencing topics based on measured
   weak areas rather than a fixed curriculum order
-- **Stronger AI tutoring** — once a real model is connected, deeper
+- **Stronger AI tutoring** â€” once a real model is connected, deeper
   Socratic-style follow-up questioning
-- **Deployment/scaling** — connection pooling tuned for serverless/
+- **Deployment/scaling** â€” connection pooling tuned for serverless/
   autoscale, CDN-fronted static assets, horizontal scaling of the API
   server
-- **Real-time collaborative learning** — shared practice rooms, live
+- **Real-time collaborative learning** â€” shared practice rooms, live
   pair-programming on a problem

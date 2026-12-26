@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import { useRemoteProgress } from '@/hooks/use-remote-progress';
+import { computeTopicProgress } from '@/lib/progress-selectors';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -38,16 +40,44 @@ type TopicPageProps = {
   lessons: Lesson[];
 };
 
+const ARRAY_VISUALIZERS = [
+  { id: 'array', label: 'Array', href: '/visualize/array' },
+  { id: 'binary-search', label: 'Binary Search', href: '/visualize/binary-search' },
+  { id: 'two-pointers', label: 'Two Pointers', href: '/visualize/two-pointers' },
+  { id: 'merge-sort', label: 'Merge Sort', href: '/visualize/merge-sort' },
+];
+
 export default function TopicPage({ topic, lessons }: TopicPageProps) {
   const [lessonIndex, setLessonIndex] = useState(0);
   const queryClient = useQueryClient();
 
-  // Fetch completed lessons from the backend.
-  const completedLessonsQuery = useGetCompletedLessons();
+  // Fetch real database-backed problem progress.
+  const { progress } = useRemoteProgress();
 
+  const topicProgress = computeTopicProgress(progress).find(
+    (item) => item.id === topic.id,
+  );
+
+  const topicTitle = topic.title.toLowerCase();
+
+  const visualizerHref = topicTitle.includes('array')
+    ? '/visualize/array'
+    : topicTitle.includes('stack')
+      ? '/visualize/stack'
+      : topicTitle.includes('queue')
+        ? '/visualize/queue'
+        : topicTitle.includes('tree')
+          ? '/visualize/binary-tree'
+          : topicTitle.includes('graph')
+            ? '/visualize/graph'
+            : '/visualize';
+
+  const topicVisualizers =
+    topic.id === 'arrays' ? ARRAY_VISUALIZERS : [];
+
+  const completedLessonsQuery = useGetCompletedLessons();
   const completedLessons = completedLessonsQuery.data ?? [];
 
-  // Keep the generated API cache updated after completion.
   const completeLessonMutation = useCompleteLesson({
     mutation: {
       onSuccess: (updatedLessons) => {
@@ -96,7 +126,11 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
     : problems.slice(0, 3);
 
   const handleCompleteLesson = () => {
-    if (!lesson || isCurrentLessonCompleted || completeLessonMutation.isPending) {
+    if (
+      !lesson ||
+      isCurrentLessonCompleted ||
+      completeLessonMutation.isPending
+    ) {
       return;
     }
 
@@ -151,6 +185,14 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
             </small>
           </div>
 
+          {/* Real solved problem count */}
+          <div className="topic-solved-progress">
+            <span>Problems solved</span>
+            <strong>
+              {topicProgress?.solved ?? 0} / {topicProgress?.total ?? topic.problems}
+            </strong>
+          </div>
+
           <div className="topic-lesson-list">
             <span className="topic-list-label">Lessons</span>
 
@@ -187,12 +229,26 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
           </div>
 
           <Link
-            href="/visualize"
+            href={visualizerHref}
             className="topic-sidebar-visualize"
             data-testid="link-topic-sidebar-visualize"
           >
-            <Eye size={14} /> Visualize a concept <ArrowRight size={13} />
+            <Eye size={14} /> Browse visualizers <ArrowRight size={13} />
           </Link>
+
+          {topicVisualizers.length > 0 && (
+            <div data-testid="list-topic-visualizers">
+              {topicVisualizers.map((visualizer) => (
+                <Link
+                  key={visualizer.id}
+                  href={visualizer.href}
+                  data-testid={`link-topic-visualizer-${visualizer.id}`}
+                >
+                  {visualizer.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </aside>
 
         <main className="topic-main">
@@ -320,7 +376,7 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
                     ? 'Completed'
                     : completeLessonMutation.isPending
                       ? 'Saving...'
-                      : 'Mark as Completed'}
+                      : 'Mark lesson complete'}
                 </button>
 
                 <span>
@@ -373,7 +429,7 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
                 <div className="related-problem-list">
                   {visibleProblems.map((problem) => (
                     <Link
-                      href="/practice"
+                      href={`/practice/${problem.id}`}
                       key={problem.id}
                       data-testid={`link-related-problem-${problem.id}`}
                     >
@@ -406,11 +462,11 @@ export default function TopicPage({ topic, lessons }: TopicPageProps) {
                   mental model.
                 </p>
                 <Link
-                  href="/visualize"
+                  href={visualizerHref}
                   className="button-secondary"
                   data-testid="button-topic-visualize"
                 >
-                  Open visualizer <ArrowRight size={14} />
+                  Browse visualizers <ArrowRight size={14} />
                 </Link>
               </div>
             </div>

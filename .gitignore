@@ -44,11 +44,10 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
-# Replit
 .cache/
 .local/
 
-# Environment variables / secrets — never commit real credentials
+# Environment variables / secrets â€” never commit real credentials
 .env
 .env.local
 .env.*.local

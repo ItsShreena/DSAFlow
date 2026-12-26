@@ -1,7 +1,6 @@
 
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -14,7 +13,7 @@ tags:
   - name: health
     description: Health operations
   - name: auth
-    description: Authentication operations
+    description: Authentication and account operations
   - name: progress
     description: DSA practice and lesson progress operations
 
@@ -24,7 +23,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -38,7 +36,6 @@ paths:
       operationId: signUp
       tags: [auth]
       summary: Create a new account
-      description: Creates a user and starts a session (sets a session cookie).
       requestBody:
         required: true
         content:
@@ -70,7 +67,6 @@ paths:
       operationId: logIn
       tags: [auth]
       summary: Log in
-      description: Verifies credentials and starts a session (sets a session cookie).
       requestBody:
         required: true
         content:
@@ -84,6 +80,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
         "401":
           description: Incorrect email or password
           content:
@@ -96,7 +98,6 @@ paths:
       operationId: logOut
       tags: [auth]
       summary: Log out
-      description: Ends the current session and clears the session cookie.
       responses:
         "204":
           description: Logged out
@@ -115,6 +116,142 @@ paths:
                 $ref: "#/components/schemas/UserResponse"
         "401":
           description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/verify-email:
+    post:
+      operationId: verifyEmail
+      tags: [auth]
+      summary: Verify an email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailRequest"
+      responses:
+        "204":
+          description: Email verified
+        "400":
+          description: Invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/resend-verification:
+    post:
+      operationId: resendVerification
+      tags: [auth]
+      summary: Resend email verification
+      responses:
+        "204":
+          description: Verification email processed
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request a password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "202":
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset a password using a reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "204":
+          description: Password reset
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change the authenticated user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "204":
+          description: Password changed
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+
+  /auth/account:
+    delete:
+      operationId: deleteAccount
+      tags: [auth]
+      summary: Delete the authenticated user's account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAccountRequest"
+      responses:
+        "204":
+          description: Account deleted
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
+        "401":
+          description: Not authenticated or incorrect password
           content:
             application/json:
               schema:
@@ -231,8 +368,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ApiErrorBody:
       type: object
@@ -241,9 +377,14 @@ components:
           type: string
         message:
           type: string
-      required:
-        - error
-        - message
+      required: [error, message]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
 
     User:
       type: object
@@ -259,19 +400,14 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - name
-        - email
-        - createdAt
+      required: [id, name, email, createdAt]
 
     UserResponse:
       type: object
       properties:
         user:
           $ref: "#/components/schemas/User"
-      required:
-        - user
+      required: [user]
 
     SignupRequest:
       type: object
@@ -285,10 +421,8 @@ components:
         password:
           type: string
           minLength: 8
-      required:
-        - name
-        - email
-        - password
+          maxLength: 128
+      required: [name, email, password]
 
     LoginRequest:
       type: object
@@ -298,16 +432,60 @@ components:
           format: email
         password:
           type: string
-      required:
-        - email
-        - password
+      required: [email, password]
+
+    VerifyEmailRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+      required: [token]
+
+    ForgotPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required: [email]
+
+    ResetPasswordRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+      required: [token, newPassword]
+
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+      required: [currentPassword, newPassword]
+
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+      required: [password]
 
     ProblemStatus:
       type: string
-      enum:
-        - not-attempted
-        - attempted
-        - solved
+      enum: [not-attempted, attempted, solved]
 
     ProblemProgressRecord:
       type: object
@@ -340,10 +518,7 @@ components:
           type: integer
         problemsSolved:
           type: integer
-      required:
-        - date
-        - problemsAttempted
-        - problemsSolved
+      required: [date, problemsAttempted, problemsSolved]
 
     ProgressState:
       type: object
@@ -356,9 +531,7 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/ActivityDay"
-      required:
-        - problems
-        - activity
+      required: [problems, activity]
 
     RecordRunRequest:
       type: object
@@ -368,9 +541,7 @@ components:
           minLength: 1
         passed:
           type: boolean
-      required:
-        - problemId
-        - passed
+      required: [problemId, passed]
 
     CompletedLesson:
       type: object
@@ -382,10 +553,7 @@ components:
         completedAt:
           type: string
           format: date-time
-      required:
-        - topicId
-        - lessonId
-        - completedAt
+      required: [topicId, lessonId, completedAt]
 
     CompleteLessonRequest:
       type: object
@@ -396,6 +564,4 @@ components:
         lessonId:
           type: string
           minLength: 1
-      required:
-        - topicId
-        - lessonId
+      required: [topicId, lessonId]

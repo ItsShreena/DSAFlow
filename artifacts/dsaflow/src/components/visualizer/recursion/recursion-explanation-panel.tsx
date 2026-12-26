@@ -25,7 +25,7 @@ export function RecursionExplanationPanel({ steps, currentStep, activeLabel }: R
         <strong>{activeLabel || '—'}</strong>
       </div>
       {current && <p className="recursion-current-explanation" data-testid="text-recursion-current-explanation">{current.explanation}</p>}
-      <div className="explanation-steps recursion-step-feed" data-testid="list-recursion-steps">
+      <div className="explanation-steps recursion-step-feed" data-testid="list-recursion-steps" aria-live="polite">
         {visibleSteps.map((step, index) => (
           <div className={`explanation-step ${index === currentStep ? 'current' : ''}`} key={step.id} data-testid={`text-recursion-step-${index}`}>
             <span className="explanation-step-icon">{index + 1}</span>

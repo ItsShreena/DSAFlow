@@ -148,8 +148,8 @@ export default function BinaryTreeVisualizer() {
           <section className="card tree-canvas-card" data-testid="card-tree-canvas">
             <div className="visualizer-card-heading"><div><p className="eyebrow">Tree structure</p><h2>Follow the connections</h2></div><span className="badge badge-teal">{root ? '7 nodes max view' : 'Empty tree'}</span></div>
             <TreeCanvas root={root} activeId={currentFrame.activeId} visitedIds={currentFrame.visitedIds} />
-            <div className={`tree-stage-status ${currentFrame.currentNode !== null ? 'has-current' : ''}`} data-testid="status-tree-operation"><span className="status-dot" /><strong>{currentFrame.currentNode !== null ? `Current node ${currentFrame.currentNode}` : 'Ready'}</strong><span>{currentFrame.message}</span></div>
-            <div className="array-playback-row"><span className="array-step-count">Step {currentStep + 1} of {frames.length}</span><VisualizerControls isPlaying={isPlaying} canStep={canStep} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onNext={() => advanceTo(currentStep + 1)} onReset={resetPlayback} /></div>
+            <div className={`tree-stage-status ${currentFrame.currentNode !== null ? 'has-current' : ''}`} data-testid="status-tree-operation" aria-live="polite"></div>
+            <div className="array-playback-row"><span className="array-step-count">Step {currentStep + 1} of {frames.length}</span><VisualizerControls isPlaying={isPlaying} canStep={canStep} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onNext={() => advanceTo(currentStep + 1)} onReset={resetPlayback} resetMode="rewind"/></div>
           </section>
 
           <section className="card tree-controls-card" data-testid="card-tree-controls">

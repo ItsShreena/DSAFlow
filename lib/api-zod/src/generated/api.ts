@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,18 +17,18 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Creates a user and starts a session (sets a session cookie).
  * @summary Create a new account
  */
 
 export const signUpBodyPasswordMin = 8;
+export const signUpBodyPasswordMax = 128;
 
 
 
 export const SignUpBody = zod.object({
   "name": zod.string().min(1),
   "email": zod.string().email(),
-  "password": zod.string().min(signUpBodyPasswordMin)
+  "password": zod.string().min(signUpBodyPasswordMin).max(signUpBodyPasswordMax)
 })
 
 export const SignUpResponse = zod.object({
@@ -43,7 +42,6 @@ export const SignUpResponse = zod.object({
 
 
 /**
- * Verifies credentials and starts a session (sets a session cookie).
  * @summary Log in
  */
 export const LogInBody = zod.object({
@@ -62,7 +60,6 @@ export const LogInResponse = zod.object({
 
 
 /**
- * Ends the current session and clears the session cookie.
  * @summary Log out
  */
 export const LogOutResponse = zod.void()
@@ -79,6 +76,88 @@ export const GetCurrentUserResponse = zod.object({
   "createdAt": zod.coerce.date()
 })
 })
+
+
+/**
+ * @summary Verify an email address
+ */
+
+
+
+export const VerifyEmailBody = zod.object({
+  "token": zod.string().min(1)
+})
+
+export const VerifyEmailResponse = zod.void()
+
+
+/**
+ * @summary Resend email verification
+ */
+export const ResendVerificationResponse = zod.void()
+
+
+/**
+ * @summary Request a password reset email
+ */
+export const forgotPasswordBodyEmailMax = 254;
+
+
+
+export const ForgotPasswordBody = zod.object({
+  "email": zod.string().email().max(forgotPasswordBodyEmailMax)
+})
+
+export const ForgotPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Reset a password using a reset token
+ */
+
+export const resetPasswordBodyNewPasswordMin = 8;
+export const resetPasswordBodyNewPasswordMax = 128;
+
+
+
+export const ResetPasswordBody = zod.object({
+  "token": zod.string().min(1),
+  "newPassword": zod.string().min(resetPasswordBodyNewPasswordMin).max(resetPasswordBodyNewPasswordMax)
+})
+
+export const ResetPasswordResponse = zod.void()
+
+
+/**
+ * @summary Change the authenticated user's password
+ */
+
+export const changePasswordBodyNewPasswordMin = 8;
+export const changePasswordBodyNewPasswordMax = 128;
+
+
+
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string().min(1),
+  "newPassword": zod.string().min(changePasswordBodyNewPasswordMin).max(changePasswordBodyNewPasswordMax)
+})
+
+export const ChangePasswordResponse = zod.void()
+
+
+/**
+ * @summary Delete the authenticated user's account
+ */
+
+
+
+export const DeleteAccountBody = zod.object({
+  "password": zod.string().min(1)
+})
+
+export const DeleteAccountResponse = zod.void()
 
 
 /**

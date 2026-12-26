@@ -14,6 +14,10 @@ export interface ApiErrorBody {
   message: string;
 }
 
+export interface MessageResponse {
+  message: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -29,12 +33,50 @@ export interface SignupRequest {
   /** @minLength 1 */
   name: string;
   email: string;
-  /** @minLength 8 */
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
   password: string;
 }
 
 export interface LoginRequest {
   email: string;
+  password: string;
+}
+
+export interface VerifyEmailRequest {
+  /** @minLength 1 */
+  token: string;
+}
+
+export interface ForgotPasswordRequest {
+  /** @maxLength 254 */
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  /** @minLength 1 */
+  token: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  /** @minLength 1 */
+  currentPassword: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+}
+
+export interface DeleteAccountRequest {
+  /** @minLength 1 */
   password: string;
 }
 

@@ -170,6 +170,7 @@ export default function RecursionVisualizer() {
                 onPause={() => setIsPlaying(false)}
                 onNext={() => advanceTo(currentStep + 1)}
                 onReset={resetPlayback}
+                resetMode="rewind"
               />
             </div>
           </section>

@@ -12,6 +12,8 @@ import {
   getLessonsForTopic,
 } from '@/data/mock-data';
 import { useGetCompletedLessons } from '@workspace/api-client-react';
+import { useRemoteProgress } from '@/hooks/use-remote-progress';
+import { computeTopicProgress } from '@/lib/progress-selectors';
 
 const topicIcons = {
   brackets: Brackets, type: Type, hash: Hash, pointers: ArrowUpRight,
@@ -26,10 +28,14 @@ export default function Learn() {
   const [filter, setFilter] = useState('All topics');
 
   const { data: completedLessons = [] } = useGetCompletedLessons();
+  const { progress } = useRemoteProgress();
 
   const topicsWithProgress = useMemo(() => {
+    const problemProgress = computeTopicProgress(progress);
+
     return learnTopics.map((topic) => {
       const lessons = getLessonsForTopic(topic.id);
+
       const completedCount = lessons.filter((lesson) =>
         completedLessons.some(
           (completed) =>
@@ -38,19 +44,30 @@ export default function Learn() {
         ),
       ).length;
 
-      const progress = lessons.length
+      const lessonProgress = lessons.length
         ? Math.round((completedCount / lessons.length) * 100)
         : 0;
 
-      return { ...topic, progress, completedCount };
+      const topicProblemProgress = problemProgress.find(
+        (item) => item.id === topic.id,
+      );
+
+      return {
+        ...topic,
+        progress: lessonProgress,
+        completedCount,
+        solvedProblems: topicProblemProgress?.solved ?? 0,
+        totalProblems: topicProblemProgress?.total ?? topic.problems,
+      };
     });
-  }, [completedLessons]);
+  }, [completedLessons, progress]);
 
   const overallProgress = useMemo(() => {
     const totalLessons = topicsWithProgress.reduce(
       (sum, topic) => sum + getLessonsForTopic(topic.id).length,
       0,
     );
+
     const totalCompleted = topicsWithProgress.reduce(
       (sum, topic) => sum + topic.completedCount,
       0,
@@ -84,6 +101,7 @@ export default function Learn() {
             A structured path from first principles to the patterns that show up in real interviews.
           </p>
         </div>
+
         <div className="learn-progress-summary">
           <span>Overall progress</span>
           <strong data-testid="text-learn-overall-progress">
@@ -140,6 +158,7 @@ export default function Learn() {
                   <div className="learn-topic-icon">
                     <Icon size={18} />
                   </div>
+
                   <span
                     className={`badge ${DIFFICULTY_BADGE_CLASS[topic.difficulty]}`}
                   >
@@ -151,8 +170,19 @@ export default function Learn() {
                 <p>{topic.description}</p>
 
                 <div className="learn-topic-meta">
-                  <span><strong>{topic.lessons}</strong> lessons</span>
-                  <span><strong>{topic.problems}</strong> problems</span>
+                  <span data-testid={`text-lessons-${topic.id}`}>
+                    <strong>
+                      {topic.completedCount}/{topic.lessons}
+                    </strong>{' '}
+                    lessons
+                  </span>
+
+                  <span>
+                    Problems solved
+                  </span>
+                  <strong>
+                    {topic.solvedProblems} / {topic.totalProblems}
+                  </strong>
                 </div>
 
                 <div className="learn-topic-progress">
@@ -160,6 +190,7 @@ export default function Learn() {
                     <span>Progress</span>
                     <strong>{topic.progress}%</strong>
                   </div>
+
                   <div className="progress-track">
                     <div
                       className="progress-fill"

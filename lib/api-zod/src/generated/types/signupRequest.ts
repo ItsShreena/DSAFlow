@@ -10,6 +10,9 @@ export interface SignupRequest {
   /** @minLength 1 */
   name: string;
   email: string;
-  /** @minLength 8 */
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
   password: string;
 }

@@ -18,6 +18,16 @@ import Visualize from '@/pages/visualize';
 import ArrayVisualizer from '@/pages/array-visualizer';
 import BinaryTreeVisualizer from '@/pages/binary-tree-visualizer';
 import RecursionVisualizer from '@/pages/recursion-visualizer';
+import BinarySearchVisualizer from '@/pages/binary-search-visualizer';
+import TwoPointersVisualizer from '@/pages/two-pointers-visualizer';
+import MergeSortVisualizer from '@/pages/merge-sort-visualizer';
+import StackVisualizer from '@/pages/stack-visualizer';
+import QueueVisualizer from '@/pages/queue-visualizer';
+import LinkedListVisualizer from '@/pages/linked-list-visualizer';
+import HeapVisualizer from '@/pages/heap-visualizer';
+import TrieVisualizer from '@/pages/trie-visualizer';
+import GraphVisualizer from '@/pages/graph-visualizer';
+import BacktrackingVisualizer from '@/pages/backtracking-visualizer';
 import Progress from '@/pages/progress';
 import Profile from '@/pages/profile';
 import {
@@ -84,6 +94,16 @@ function ProtectedApp() {
           <Route path="/practice/:problemId" component={ProblemDetail} />
           <Route path="/practice" component={Practice} />
           <Route path="/visualize/array" component={ArrayVisualizer} />
+          <Route path="/visualize/binary-search" component={BinarySearchVisualizer} />
+          <Route path="/visualize/two-pointers" component={TwoPointersVisualizer} />
+          <Route path="/visualize/merge-sort" component={MergeSortVisualizer} />
+          <Route path="/visualize/stack" component={StackVisualizer} />
+          <Route path="/visualize/queue" component={QueueVisualizer} />
+          <Route path="/visualize/linked-list" component={LinkedListVisualizer} />
+          <Route path="/visualize/heap" component={HeapVisualizer} />
+          <Route path="/visualize/trie" component={TrieVisualizer} />
+          <Route path="/visualize/graph" component={GraphVisualizer} />
+          <Route path="/visualize/backtracking" component={BacktrackingVisualizer} />
           <Route path="/visualize/binary-tree" component={BinaryTreeVisualizer} />
           <Route path="/visualize/recursion" component={RecursionVisualizer} />
           <Route path="/visualize" component={Visualize} />

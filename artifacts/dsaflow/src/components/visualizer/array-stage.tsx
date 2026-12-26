@@ -34,7 +34,7 @@ export function ArrayStage({ frame, operation }: ArrayStageProps) {
           );
         })}
       </div>
-      <div className={`array-stage-status ${frame.status.toLowerCase().replace(' ', '-')}`} data-testid="status-array-operation">
+      <div className={`array-stage-status ${frame.status.toLowerCase().replace(' ', '-')}`} data-testid="status-array-operation" aria-live="polite">
         <span className="status-dot" />
         <strong>{frame.status}</strong>
         <span>{frame.message}</span>

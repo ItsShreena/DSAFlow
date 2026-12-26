@@ -1,34 +1,268 @@
-import { useState } from 'react';
+
+import { useState, type FormEvent } from 'react';
 import { useLocation } from 'wouter';
-import { Bell, Check, CircleHelp, LockKeyhole, LogOut, Mail, Save, ShieldCheck, UserRound } from 'lucide-react';
+import { Check, LockKeyhole, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useRemoteProgress } from '@/hooks/use-remote-progress';
 import { computeDashboardStats } from '@/lib/progress-selectors';
+import { usePreferences, WEEKLY_GOAL_RANGE } from '@/lib/preferences';
 import { getInitials } from '@/lib/utils';
+import { useChangePassword } from '@workspace/api-client-react';
 
 export default function Profile() {
-  const [saved, setSaved] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [settings, setSettings] = useState({ reminders: true, weekly: true, compact: false });
   const { user, logout } = useAuth();
   const { progress } = useRemoteProgress();
   const stats = computeDashboardStats(progress);
+  const { preferences, update } = usePreferences(user?.id);
   const [, navigate] = useLocation();
-  const toggle = (key: keyof typeof settings) => setSettings((current) => ({ ...current, [key]: !current[key] }));
-  const save = () => { setSaved(true); window.setTimeout(() => setSaved(false), 1800); };
-  const handleLogout = async () => { await logout(); navigate('/login'); };
-  return <div className="page-content">
-    <div className="page-heading"><div><p className="eyebrow">Account</p><h1 className="page-title">Your study profile.</h1><p className="page-subtitle">Keep your plan personal, your preferences practical, and your focus protected.</p></div><button className="button-primary" onClick={save} data-testid="button-save-profile">{saved ? <><Check size={14} /> Saved</> : <><Save size={14} /> Save changes</>}</button></div>
-    {notice && <div className="card" style={{ padding: '11px 14px', marginBottom: 16, color: 'hsl(var(--primary))', fontSize: 12 }} data-testid="status-profile-notice">{notice}</div>}
-    <div className="profile-grid">
-      <section className="card profile-card" data-testid="card-user-profile"><div className="profile-large-avatar">{user ? getInitials(user.name) : '··'}</div><h2 data-testid="text-profile-name">{user?.name ?? 'Loading…'}</h2><p data-testid="text-profile-email">{user?.email ?? ''}</p><div className="profile-mini-stats"><div><strong>{stats.totalSolved}</strong><span>solved</span></div><div><strong>{stats.overallProgressPercent}%</strong><span>mastery</span></div><div><strong>{stats.currentStreak}</strong><span>day streak</span></div></div><button className="button-secondary" style={{ marginTop: 22, width: '100%' }} onClick={() => setNotice('Profile editing is ready for your next account update.')} data-testid="button-edit-profile"><UserRound size={14} /> Edit profile</button></section>
-      <section className="card card-pad" data-testid="card-account-settings"><div className="section-heading"><div><h2>Preferences</h2><p>Small settings that keep your rhythm yours.</p></div><ShieldCheck size={17} className="muted" /></div><div className="settings-list">
-        <div className="setting-row"><div><strong>Daily practice reminders</strong><small>Get a nudge at your chosen study time.</small></div><button className={`toggle ${settings.reminders ? 'on' : ''}`} onClick={() => toggle('reminders')} data-testid="toggle-practice-reminders" aria-label="Toggle daily practice reminders" /></div>
-        <div className="setting-row"><div><strong>Weekly progress recap</strong><small>A short summary every Sunday evening.</small></div><button className={`toggle ${settings.weekly ? 'on' : ''}`} onClick={() => toggle('weekly')} data-testid="toggle-weekly-recap" aria-label="Toggle weekly progress recap" /></div>
-        <div className="setting-row"><div><strong>Compact problem rows</strong><small>Fit more practice context on screen.</small></div><button className={`toggle ${settings.compact ? 'on' : ''}`} onClick={() => toggle('compact')} data-testid="toggle-compact-rows" aria-label="Toggle compact problem rows" /></div>
-      </div></section>
-      <section className="card card-pad" data-testid="card-account-details"><div className="section-heading"><div><h2>Account details</h2><p>Used only to personalize your learning space.</p></div><LockKeyhole size={17} className="muted" /></div><div className="settings-list"><div className="setting-row"><div style={{ display: 'flex', gap: 10 }}><Mail size={16} className="muted" /><div><strong>Email address</strong><small>{user?.email ?? ''}</small></div></div><button className="button-quiet" onClick={() => setNotice('Email changes will be available in account settings soon.')} data-testid="button-change-email">Change</button></div><div className="setting-row"><div style={{ display: 'flex', gap: 10 }}><Bell size={16} className="muted" /><div><strong>Study goal</strong><small>5 focused hours per week</small></div></div><button className="button-quiet" onClick={() => setNotice('Your current goal is 5 focused hours per week.')} data-testid="button-edit-study-goal">Edit</button></div><div className="setting-row"><div style={{ display: 'flex', gap: 10 }}><LogOut size={16} className="muted" /><div><strong>Sign out</strong><small>End your session on this device.</small></div></div><button className="button-quiet" onClick={handleLogout} data-testid="button-profile-logout">Log out</button></div></div></section>
-      <section className="card card-pad" data-testid="card-support"><div className="section-heading"><div><h2>Need a hand?</h2><p>Find your bearings without leaving your flow.</p></div><CircleHelp size={17} className="muted" /></div><button className="button-secondary" onClick={() => setNotice('Help center content will be available in the next release.')} data-testid="button-open-help">Open help center</button></section>
+
+  const passwordMutation = useChangePassword();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordNotice, setPasswordNotice] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [profileDetailsOpen, setProfileDetailsOpen] = useState(false);
+
+  const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordNotice('');
+    setPasswordError('');
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      setPasswordError('Password must contain between 8 and 128 characters.');
+      return;
+    }
+
+    try {
+      await passwordMutation.mutateAsync({
+        data: { currentPassword, newPassword },
+      });
+      setPasswordNotice('Password changed successfully.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      setPasswordError(
+        error instanceof Error ? error.message : 'Unable to change password. Please try again.',
+      );
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  return (
+    <div className="page-content">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Account</p>
+          <h1 className="page-title">Your study profile.</h1>
+          <p className="page-subtitle">
+            Manage your account, security and learning preferences.
+          </p>
+        </div>
+      </div>
+
+      <div className="profile-grid">
+        <section className="card profile-card" data-testid="card-user-profile">
+          <div className="profile-large-avatar">
+            {user ? getInitials(user.name) : '··'}
+          </div>
+          <h2 data-testid="text-profile-name">{user?.name ?? 'Loading…'}</h2>
+          <p data-testid="text-profile-email">{user?.email ?? ''}</p>
+
+          <div className="profile-mini-stats">
+            <div><strong>{stats.totalSolved}</strong><span>solved</span></div>
+            <div><strong>{stats.overallProgressPercent}%</strong><span>mastery</span></div>
+            <div><strong>{stats.currentStreak}</strong><span>day streak</span></div>
+          </div>
+
+          <button
+            type="button"
+            className="button-secondary"
+            style={{ marginTop: 22, width: '100%' }}
+            onClick={() => setProfileDetailsOpen((open) => !open)}
+            data-testid="button-edit-profile"
+            aria-expanded={profileDetailsOpen}
+          >
+            <UserRound size={14} />
+            {profileDetailsOpen ? 'Hide account details' : 'View account details'}
+          </button>
+
+          {profileDetailsOpen && (
+            <div className="settings-list" style={{ marginTop: 16 }}>
+              <div className="setting-row">
+                <strong>Name</strong>
+                <span>{user?.name ?? 'Unavailable'}</span>
+              </div>
+              <div className="setting-row">
+                <strong>Email</strong>
+                <span>{user?.email ?? 'Unavailable'}</span>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="card card-pad" data-testid="card-account-settings">
+          <div className="section-heading">
+            <div>
+              <h2>Learning preferences</h2>
+              <p>These settings are saved on this device for your account.</p>
+            </div>
+            <ShieldCheck size={17} className="muted" />
+          </div>
+
+          <div className="settings-list">
+            <div className="setting-row">
+              <div>
+                <strong>Compact problem rows</strong>
+                <small>Fit more practice context on screen.</small>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={preferences.compactRows}
+                aria-label="Compact problem rows"
+                className={`toggle ${preferences.compactRows ? 'on' : ''}`}
+                onClick={() => update({ compactRows: !preferences.compactRows })}
+                data-testid="toggle-compact-rows"
+              />
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <strong>Weekly learning goal</strong>
+                <small>Problems to solve every 7 days.</small>
+              </div>
+              <select
+                value={preferences.weeklyGoal}
+                onChange={(event) => update({ weeklyGoal: Number(event.target.value) })}
+                data-testid="select-weekly-goal"
+                aria-label="Weekly learning goal"
+              >
+                {Array.from(
+                  { length: WEEKLY_GOAL_RANGE.max - WEEKLY_GOAL_RANGE.min + 1 },
+                  (_, index) => WEEKLY_GOAL_RANGE.min + index,
+                ).map((goal) => (
+                  <option key={goal} value={goal}>
+                    {goal} problems
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section className="card card-pad" data-testid="card-password-settings">
+          <div className="section-heading">
+            <div>
+              <h2>Change password</h2>
+              <p>Update your account password securely.</p>
+            </div>
+            <LockKeyhole size={17} className="muted" />
+          </div>
+
+          <form
+            onSubmit={handlePasswordChange}
+            data-testid="form-change-password"
+            className="settings-list"
+          >
+            <label className="setting-row">
+              <span>Current password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                data-testid="input-current-password"
+              />
+            </label>
+
+            <label className="setting-row">
+              <span>New password</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                required
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                data-testid="input-new-password"
+              />
+            </label>
+
+            <label className="setting-row">
+              <span>Confirm new password</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
+                required
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                data-testid="input-confirm-password"
+              />
+            </label>
+
+            {passwordError && (
+              <p role="alert">{passwordError}</p>
+            )}
+
+            {passwordNotice && (
+              <p role="status">{passwordNotice}</p>
+            )}
+
+            <button
+              type="submit"
+              className="button-primary"
+              disabled={passwordMutation.isPending}
+            >
+              {passwordMutation.isPending ? 'Updating…' : 'Update password'}
+            </button>
+          </form>
+        </section>
+
+        <section className="card card-pad" data-testid="card-account-details">
+          <div className="section-heading">
+            <div>
+              <h2>Account session</h2>
+              <p>Sign out when you finish studying on this device.</p>
+            </div>
+            <LogOut size={17} className="muted" />
+          </div>
+
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={handleLogout}
+            data-testid="button-profile-logout"
+          >
+            <LogOut size={14} />
+            Log out
+          </button>
+        </section>
+
+        <section className="card card-pad" data-testid="card-execution-notice">
+          <div className="section-heading">
+            <div>
+              <h2>Practice execution</h2>
+              <p>Practice runs are simulated</p>
+            </div>
+          </div>
+          <p>Practice runs are simulated. They are not executed by a production code judge.</p>
+        </section>
+      </div>
     </div>
-  </div>;
+  );
 }
