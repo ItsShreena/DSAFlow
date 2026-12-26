@@ -4,7 +4,7 @@
 
 DSAFlow is a web platform that helps B.Tech / college students build genuine
 Data Structures & Algorithms understanding for placements and technical
-interviews â€” not by handing over solutions, but by making algorithms
+interviews and not by handing over solutions, but by making algorithms
 *visible*, giving real (if lightweight) practice feedback, and turning an
 AI assistant into a tutor that teaches rather than answers.
 
